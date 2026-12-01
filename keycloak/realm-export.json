@@ -1,0 +1,95 @@
+{
+  "realm": "ems-realm",
+  "displayName": "EMS Realm",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "bruteForceProtected": false,
+  "accessTokenLifespan": 1800,
+  "roles": {
+    "realm": [
+      { "name": "ADMIN", "description": "Full access to teams, employees, tasks and audit endpoints" },
+      { "name": "MANAGER", "description": "Manages employees and tasks of their own team" },
+      { "name": "EMPLOYEE", "description": "Read own-team data, update status of own assigned tasks" }
+    ]
+  },
+  "users": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "username": "admin",
+      "email": "admin@ems.local",
+      "firstName": "Alice",
+      "lastName": "Admin",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [ { "type": "password", "value": "demo123", "temporary": false } ],
+      "realmRoles": [ "ADMIN" ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "username": "manager-a",
+      "email": "manager-a@ems.local",
+      "firstName": "Marta",
+      "lastName": "ManagerA",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [ { "type": "password", "value": "demo123", "temporary": false } ],
+      "realmRoles": [ "MANAGER" ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "username": "manager-b",
+      "email": "manager-b@ems.local",
+      "firstName": "Mihai",
+      "lastName": "ManagerB",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [ { "type": "password", "value": "demo123", "temporary": false } ],
+      "realmRoles": [ "MANAGER" ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "username": "emp-a1",
+      "email": "emp-a1@ems.local",
+      "firstName": "Elena",
+      "lastName": "EmployeeA1",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [ { "type": "password", "value": "demo123", "temporary": false } ],
+      "realmRoles": [ "EMPLOYEE" ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "username": "emp-b1",
+      "email": "emp-b1@ems.local",
+      "firstName": "Eugen",
+      "lastName": "EmployeeB1",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [ { "type": "password", "value": "demo123", "temporary": false } ],
+      "realmRoles": [ "EMPLOYEE" ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "ems-swagger",
+      "name": "EMS Swagger UI",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": true,
+      "redirectUris": [ "http://localhost:8080/swagger-ui/oauth2-redirect.html" ],
+      "webOrigins": [ "*" ],
+      "attributes": { "pkce.code.challenge.method": "S256" },
+      "defaultClientScopes": [ "web-origins", "acr", "profile", "roles", "basic", "email" ],
+      "optionalClientScopes": [ "address", "phone", "offline_access", "microprofile-jwt" ]
+    }
+  ]
+}
