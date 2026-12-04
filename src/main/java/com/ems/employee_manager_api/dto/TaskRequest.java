@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
 public record TaskRequest(
         @NotBlank @Size(max = 100) String title,
         @Size(max = 2000) String description,
-        TaskStatus Status,
+        TaskStatus status,
         @NotNull Long teamId,
         Long assigneeId
 
