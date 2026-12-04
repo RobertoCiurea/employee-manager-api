@@ -33,14 +33,12 @@ public class Task {
 
     protected Task() {}
 
-    public Task(Long id, String title, String description, TaskStatus status, Long teamId, Long assigneeId, Instant createdAt) {
-        this.id = id;
+    public Task( String title, String description, TaskStatus status, Long teamId, Long assigneeId) {
         this.title = title;
         this.description = description;
         this.status = status;
         this.teamId = teamId;
         this.assigneeId = assigneeId;
-        this.createdAt = createdAt;
     }
 
     @PrePersist
