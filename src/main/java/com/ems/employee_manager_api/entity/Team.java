@@ -21,8 +21,7 @@ public class Team {
 
     }
 
-    public Team(Long id, String name, Long managerId) {
-        this.id = id;
+    public Team(String name, Long managerId) {
         this.name = name;
         this.managerId = managerId;
     }

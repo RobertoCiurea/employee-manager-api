@@ -28,8 +28,7 @@ public class Employee {
 
     }
 
-    public Employee(Long id, UUID keycloakSub, String fullName, String email, Long teamId) {
-        this.id = id;
+    public Employee( UUID keycloakSub, String fullName, String email, Long teamId) {
         this.keycloakSub = keycloakSub;
         this.fullName = fullName;
         this.email = email;
