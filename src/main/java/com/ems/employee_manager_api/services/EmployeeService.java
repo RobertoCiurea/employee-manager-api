@@ -1,5 +1,6 @@
 package com.ems.employee_manager_api.services;
 
+import com.ems.employee_manager_api.audit.AuditService;
 import com.ems.employee_manager_api.dto.EmployeeRequest;
 import com.ems.employee_manager_api.dto.EmployeeResponse;
 import com.ems.employee_manager_api.entity.Employee;
@@ -19,11 +20,13 @@ public class EmployeeService {
     private final EmployeeRepository employeeRepository;
     private final TeamRepository teamRepository;
     private final OwnershipEvaluator ownershipEvaluator;
+    private final AuditService auditService;
 
-    public EmployeeService(EmployeeRepository employeeRepository, TeamRepository teamRepository, OwnershipEvaluator ownershipEvaluator) {
+    public EmployeeService(EmployeeRepository employeeRepository, TeamRepository teamRepository, OwnershipEvaluator ownershipEvaluator, AuditService auditService) {
         this.employeeRepository = employeeRepository;
         this.teamRepository = teamRepository;
         this.ownershipEvaluator = ownershipEvaluator;
+        this.auditService = auditService;
     }
 
     @Transactional(readOnly = true)
@@ -50,6 +53,8 @@ public class EmployeeService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Team not found: " +employeeRequest.teamId());
         }
         Employee createdEmployee = employeeRepository.save(new Employee(employeeRequest.keycloakSub(), employeeRequest.fullName(), employeeRequest.email(), employeeRequest.teamId()));
+        auditService.record("CREATE_EMPLOYEE", "EMPLOYEE", createdEmployee.getId(),
+                "teamId=" + createdEmployee.getTeamId() + ", keycloakSub=" + createdEmployee.getKeycloakSub());
         return EmployeeResponse.from(createdEmployee);
     }
 }

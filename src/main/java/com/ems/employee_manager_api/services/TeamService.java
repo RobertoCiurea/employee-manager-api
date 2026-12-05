@@ -1,5 +1,6 @@
 package com.ems.employee_manager_api.services;
 
+import com.ems.employee_manager_api.audit.AuditService;
 import com.ems.employee_manager_api.dto.TeamRequest;
 import com.ems.employee_manager_api.dto.TeamResponse;
 import com.ems.employee_manager_api.entity.Team;
@@ -11,7 +12,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.nio.file.AccessDeniedException;
 import java.util.List;
 
 @Service
@@ -19,11 +19,13 @@ public class TeamService {
     private final TeamRepository teamRepository;
     private final EmployeeRepository employeeRepository;
     private final OwnershipEvaluator ownershipEvaluator;
+    private final AuditService auditService;
 
-    public TeamService(TeamRepository teamRepository, EmployeeRepository employeeRepository, OwnershipEvaluator ownershipEvaluator) {
+    public TeamService(TeamRepository teamRepository, EmployeeRepository employeeRepository, OwnershipEvaluator ownershipEvaluator, AuditService auditService) {
         this.teamRepository = teamRepository;
         this.employeeRepository = employeeRepository;
         this.ownershipEvaluator = ownershipEvaluator;
+        this.auditService = auditService;
     }
 
     //find all teams and return them in a list of dtos
@@ -47,6 +49,7 @@ public class TeamService {
         }
 
         Team createdTeam = teamRepository.save(new Team(teamRequest.name(), teamRequest.managerId()));
+        auditService.record("CREATE_TEAM", "TEAM", createdTeam.getId(), "managerId=" + createdTeam.getManagerId());
         return TeamResponse.from(createdTeam);
     }
 }

@@ -1,5 +1,6 @@
 package com.ems.employee_manager_api.services;
 
+import com.ems.employee_manager_api.audit.AuditService;
 import com.ems.employee_manager_api.dto.TaskRequest;
 import com.ems.employee_manager_api.dto.TaskResponse;
 import com.ems.employee_manager_api.entity.Task;
@@ -13,7 +14,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.net.http.HttpRequest;
 import java.util.List;
 
 @Service
@@ -23,15 +23,18 @@ public class TaskService {
     private final EmployeeRepository employeeRepository;
     private final TeamRepository teamRepository;
     private final OwnershipEvaluator  ownershipEvaluator;
+    private final AuditService auditService;
 
     public TaskService(TaskRepository taskRepository,
                        EmployeeRepository employeeRepository,
                        TeamRepository teamRepository,
-                       OwnershipEvaluator ownershipEvaluator) {
+                       OwnershipEvaluator ownershipEvaluator,
+                       AuditService auditService) {
         this.taskRepository = taskRepository;
         this.employeeRepository = employeeRepository;
         this.teamRepository = teamRepository;
         this.ownershipEvaluator = ownershipEvaluator;
+        this.auditService = auditService;
     }
 
     @Transactional(readOnly = true)
@@ -58,6 +61,7 @@ public class TaskService {
       validateReferences(taskRequest);
         TaskStatus status = taskRequest.status()!=null ? taskRequest.status() : TaskStatus.TODO;
         Task createdTask = taskRepository.save( new Task(taskRequest.title(), taskRequest.description(), status, taskRequest.teamId(), taskRequest.assigneeId()));
+        auditService.record("CREATE_TASK", "TASK", createdTask.getId(), describe(createdTask));
         return TaskResponse.from(createdTask);
 
     }
@@ -77,15 +81,27 @@ public class TaskService {
         if(taskRequest.status()!=null){
             task.setStatus(taskRequest.status());
         }
-        return TaskResponse.from(taskRepository.save(task));
+        Task saved = taskRepository.save(task);
+        auditService.record("UPDATE_TASK", "TASK", saved.getId(), describe(saved));
+        return TaskResponse.from(saved);
     }
 
     @Transactional
     public TaskResponse updateStatus(Long id, TaskStatus status){
         Task task = findTask(id);
         ownershipEvaluator.requireAccessToUpdateTaskStatus(task);
+        //get previous task status before updating it
+        TaskStatus previous = task.getStatus();
         task.setStatus(status);
-        return TaskResponse.from(taskRepository.save(task));
+        Task saved = taskRepository.save(task);
+        auditService.record("UPDATE_TASK_STATUS", "TASK", saved.getId(), "status=" + previous + "->" + status);
+        return TaskResponse.from(saved);
+    }
+
+    private static String describe(Task task) {
+        return "teamId=" + task.getTeamId()
+                + ", assigneeId=" + task.getAssigneeId()
+                + ", status=" + task.getStatus();
     }
 
     private void validateReferences(TaskRequest taskRequest) {
