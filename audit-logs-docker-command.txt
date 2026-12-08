@@ -1,0 +1,8 @@
+Comanda docker pentru a extrage log-urile:
+docker exec ems-postgres psql -U ems -d ems -c "select id, created_at, action, target_type, target_id, left(prev_hash,8) as prev, left(curr_hash,8) as curr from audit_logs order by id;"
+
+Comanda docker pentru a altera un log (exemplu didactic):
+docker exec ems-postgres psql -U ems -d ems -c "update audit_logs set details = details || ' (edited)' where id = 3;"
+
+Verificare cod powershell:
+Call-Api GET "/api/audit/verify" $admin
